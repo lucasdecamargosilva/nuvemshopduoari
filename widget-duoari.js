@@ -1691,7 +1691,9 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
             }, 200);
         }
 
-        function showError() {
+        function showError(motivo) {
+            /* 29/11/2026: registra no Tracing por que a tela de erro apareceu (antes so dizia "viu a tela de erro") */
+            try { window.__plTrace && window.__plTrace('motivo da tela de erro', 'widget: ' + String(motivo || 'sem motivo') + ' | ' + String((new Error()).stack || '').split('\n').slice(1, 4).join(' < ').slice(0, 300), { chave: !!window.PROVOU_LEVOU_API_KEY, foto: !!(typeof userPhoto !== 'undefined' && userPhoto) }); } catch (_) {}
             var lb = document.getElementById('q-loading-box');
             var su = photoStep;
             var se = document.getElementById('q-step-error');
@@ -2042,7 +2044,7 @@ setInterval(function(){var el=document.getElementById('q-step-error');if(!el)ret
             try {
                 const keyToUse = window.PROVOU_LEVOU_API_KEY;
                 if (!keyToUse || keyToUse.includes("COLOQUE_A_CHAVE_AQUI")) {
-                    showError();
+                    showError('sem chave da loja na pagina');
                     return;
                 }
 
@@ -2229,7 +2231,7 @@ const fd = new FormData();
                             document.getElementById('q-loading-box').style.display = 'none';
                             photoStep.style.display = 'flex';
                             if (data.error === "Chave invalida, vencida ou inativa." || data.error.includes("vencida ou inativa")) {
-                                showError();
+                                showError('chave invalida/vencida');
                             } else {
                                 alert(data.error);
                             }
@@ -2249,12 +2251,12 @@ const fd = new FormData();
                     } else if (res.status === 401 || res.status === 403) {
                         document.getElementById('q-loading-box').style.display = 'none';
                         photoStep.style.display = 'flex';
-                        showError();
-                    } else { throw new Error(); }
+                        showError('gerador HTTP ' + res.status);
+                    } else { throw new Error('gerador HTTP ' + res.status); }
                 } catch (e) {
                     document.getElementById('q-loading-box').style.display = 'none';
                     photoStep.style.display = 'flex';
-                    showError();
+                    showError('excecao: ' + String((e && (e.message || e.name)) || e) + ' ' + String((e && e.stack) || '').split('\n').slice(0, 3).join(' < '));
                 }
         
 
